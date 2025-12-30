@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>UPS Cloud Monitor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: 'Verdana', sans-serif; background: #2c3e50; color: white; text-align: center; padding-top: 50px; }
+        .card { background: #34495e; width: 90%; max-width: 400px; margin: auto; padding: 20px; border-radius: 15px; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        h1 { margin-bottom: 5px; font-size: 24px; }
+        .big-text { font-size: 60px; font-weight: bold; margin: 20px 0; color: #f1c40f; }
+        .status-box { padding: 10px; border-radius: 5px; margin-top: 20px; font-weight: bold; }
+        .online { background-color: #27ae60; color: white; } /* Hijau */
+        .offline { background-color: #c0392b; color: white; } /* Merah */
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>UPS STATUS</h1>
+        <div style="font-size: 14px; color: #bdc3c7;">Realtime Cloud Monitor</div>
+        
+        <div id="voltase-display" class="big-text">-- V</div>
+        <div id="persen-display">Loading...</div>
+
+        <div id="pln-status" class="status-box offline">Menunggu Data...</div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // --- GANTI INI DENGAN CONFIG DARI FIREBASE CONSOLE ANDA ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyDxxxxxxxxx...",
+            authDomain: "ups-monitor.firebaseapp.com",
+            databaseURL: "https://ups-monitor-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "ups-monitor",
+            storageBucket: "ups-monitor.appspot.com",
+            messagingSenderId: "123456...",
+            appId: "1:123456..."
+        };
+        // -----------------------------------------------------------
+
+        // Inisialisasi
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // DENGAR DATA (Listener)
+        // Setiap kali Wemos update data, fungsi ini otomatis jalan!
+        var dataRef = db.ref('ups_data');
+        dataRef.on('value', (snapshot) => {
+            const data = snapshot.val();
+            
+            // Update Tampilan HTML
+            if (data) {
+                document.getElementById('voltase-display').innerText = data.voltase.toFixed(2) + " V";
+                document.getElementById('persen-display').innerText = "Kapasitas: " + data.persen + "%";
+                
+                var plnBox = document.getElementById('pln-status');
+                if (data.pln_hidup) {
+                    plnBox.innerText = "PLN ON (CHARGING)";
+                    plnBox.className = "status-box online";
+                } else {
+                    plnBox.innerText = "PLN MATI (BACKUP MODE)";
+                    plnBox.className = "status-box offline";
+                }
+            }
+        });
+    </script>
+</body>
+</html>
